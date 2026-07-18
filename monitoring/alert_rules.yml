@@ -1,0 +1,38 @@
+groups:
+  - name: hospital-booking-alerts
+    rules:
+      - alert: HighAPIErrorRate
+        expr: sum(rate(hospital_booking_http_requests_total{status_code=~"5.."}[5m])) / sum(rate(hospital_booking_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate on Hospital Booking API"
+          description: "More than 5% of requests are failing with 5xx over the last 5 minutes."
+
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, sum(rate(hospital_booking_http_request_duration_seconds_bucket[5m])) by (le)) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95th percentile latency above 1s"
+          description: "API p95 latency has exceeded 1 second for 5 minutes."
+
+      - alert: BackendDown
+        expr: up{job="hospital-booking-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Hospital Booking backend is down"
+          description: "Prometheus cannot scrape the backend /metrics endpoint."
+
+      - alert: HighMemoryUsage
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory available below 10%"
+          description: "The VPS hosting the platform is close to exhausting memory."

@@ -1,0 +1,46 @@
+digraph Infra {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];
+
+  Dev [label="Developer\n(git push)", fillcolor="#f9f9f9"];
+  GitHub [label="GitHub Repo", shape=folder, fillcolor="#f4ecf7"];
+  Jenkins [label="Jenkins Server\n(CI/CD)", fillcolor="#fdebd0"];
+  Registry [label="Docker Hub Registry", shape=folder, fillcolor="#f4ecf7"];
+
+  subgraph cluster_vps {
+    label="Cloud VPS (DigitalOcean Droplet, Terraform-provisioned)\nUbuntu 22.04, 2vCPU/4GB";
+    style=dashed;
+
+    Firewall [label="UFW Firewall\n(22, 80, 443, 4000, 9090, 3000)", fillcolor="#fadbd8"];
+
+    subgraph cluster_k8s {
+      label="Kubernetes (k3s)";
+      style=dotted;
+      Ingress [label="NGINX Ingress + TLS"];
+      Frontend [label="Frontend Pods"];
+      Backend [label="Backend Pods (HPA 2-6)"];
+      Postgres [label="PostgreSQL\n(StatefulSet + PVC)", shape=cylinder, fillcolor="#d5f5e3"];
+    }
+
+    subgraph cluster_mon {
+      label="Monitoring";
+      style=dotted;
+      Prom [label="Prometheus"];
+      Graf [label="Grafana"];
+    }
+  }
+
+  Dev -> GitHub;
+  GitHub -> Jenkins [label="webhook trigger"];
+  Jenkins -> Registry [label="build & push images"];
+  Jenkins -> Backend [label="kubectl apply"];
+  Jenkins -> Frontend [label="kubectl apply"];
+  Registry -> Backend [label="pull"];
+  Registry -> Frontend [label="pull"];
+  Firewall -> Ingress;
+  Ingress -> Frontend;
+  Ingress -> Backend;
+  Backend -> Postgres;
+  Backend -> Prom [label="/metrics"];
+  Prom -> Graf;
+}

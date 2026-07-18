@@ -1,0 +1,50 @@
+digraph Component {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eaf1fb", fontname="Helvetica"];
+
+  subgraph cluster_client {
+    label="Client Tier";
+    style=dashed;
+    Frontend [label="React SPA\n(Frontend)", fillcolor="#d6e4f7"];
+  }
+
+  subgraph cluster_api {
+    label="Application Tier";
+    style=dashed;
+    Auth [label="Auth Module\n(register/login, JWT)"];
+    Doctor [label="Doctor Module\n(listing, availability)"];
+    Appointment [label="Appointment Module\n(booking, cancel, confirm)"];
+    SlotEngine [label="Slot Engine\n(smart scheduling logic)", fillcolor="#fdebd0"];
+    Metrics [label="Metrics Module\n(Prometheus exporter)"];
+  }
+
+  subgraph cluster_data {
+    label="Data Tier";
+    style=dashed;
+    DB [label="PostgreSQL", shape=cylinder, fillcolor="#d5f5e3"];
+  }
+
+  subgraph cluster_obs {
+    label="Observability";
+    style=dashed;
+    Prometheus [label="Prometheus", fillcolor="#fadbd8"];
+    Grafana [label="Grafana", fillcolor="#fadbd8"];
+  }
+
+  Frontend -> Auth [label="REST/JSON"];
+  Frontend -> Doctor [label="REST/JSON"];
+  Frontend -> Appointment [label="REST/JSON"];
+
+  Appointment -> SlotEngine [label="validates/derives slots"];
+  Doctor -> SlotEngine;
+  Auth -> DB;
+  Doctor -> DB;
+  Appointment -> DB;
+  SlotEngine -> DB;
+
+  Metrics -> Prometheus [label="/metrics scrape"];
+  Prometheus -> Grafana [label="query"];
+  Auth -> Metrics [style=dotted];
+  Doctor -> Metrics [style=dotted];
+  Appointment -> Metrics [style=dotted];
+}

@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant P as Patient (React SPA)
+    participant API as Backend API
+    participant SE as Slot Engine
+    participant DB as PostgreSQL
+
+    P->>API: GET /doctors?department=Cardiology
+    API->>DB: SELECT doctors WHERE role=doctor
+    DB-->>API: doctor list
+    API-->>P: 200 OK [doctors]
+
+    P->>API: GET /doctors/:id/slots?date=2026-07-20
+    API->>SE: getAvailableSlots(doctorId, date)
+    SE->>DB: fetch weekly availability
+    SE->>DB: fetch existing appointments for date
+    DB-->>SE: availability + booked slots
+    SE-->>API: computed open slots
+    API-->>P: 200 OK [availableSlots]
+
+    P->>API: POST /appointments {doctorId, scheduledAt}
+    API->>SE: isSlotFree(doctorId, scheduledAt)
+    SE->>DB: check clashing appointment
+    DB-->>SE: none found
+    SE-->>API: true
+    API->>DB: INSERT appointment (status=pending)
+    DB-->>API: created appointment
+    API-->>P: 201 Created
+
+    Note over API: increments hospital_booking_appointments_booked_total

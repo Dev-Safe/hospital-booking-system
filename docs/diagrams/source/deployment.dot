@@ -1,0 +1,56 @@
+digraph Deployment {
+  rankdir=TB;
+  node [shape=box3d, style="filled", fillcolor="#eaf1fb", fontname="Helvetica"];
+
+  Internet [shape=ellipse, label="Internet / Patients & Doctors", fillcolor="#f9f9f9"];
+
+  subgraph cluster_vps {
+    label="VPS (Ubuntu 22.04) — Terraform-provisioned";
+    style=dashed;
+    fontname="Helvetica";
+
+    subgraph cluster_k8s {
+      label="Kubernetes Cluster (k3s / kubeadm)";
+      style=dashed;
+
+      Ingress [label="NGINX Ingress\n(TLS via cert-manager)"];
+
+      subgraph cluster_ns {
+        label="namespace: hospital-booking";
+        style=dotted;
+
+        FrontendPods [label="Frontend Pods (x2)\nnginx + React build"];
+        BackendPods [label="Backend Pods (2-6, HPA)\nNode.js/Express API"];
+        PostgresPod [label="PostgreSQL StatefulSet\n+ PersistentVolumeClaim", shape=cylinder, fillcolor="#d5f5e3"];
+      }
+    }
+
+    subgraph cluster_monitoring {
+      label="Monitoring Stack";
+      style=dashed;
+      Prometheus [label="Prometheus", fillcolor="#fadbd8"];
+      Grafana [label="Grafana", fillcolor="#fadbd8"];
+      NodeExporter [label="Node Exporter", fillcolor="#fadbd8"];
+    }
+
+    Jenkins [label="Jenkins CI/CD Server", fillcolor="#fdebd0"];
+  }
+
+  Registry [label="Docker Hub\n(Image Registry)", shape=folder, fillcolor="#f4ecf7"];
+  GitHub [label="GitHub Repository", shape=folder, fillcolor="#f4ecf7"];
+
+  Internet -> Ingress;
+  Ingress -> FrontendPods;
+  Ingress -> BackendPods;
+  BackendPods -> PostgresPod;
+  BackendPods -> Prometheus [label="/metrics"];
+  NodeExporter -> Prometheus;
+  Prometheus -> Grafana;
+
+  GitHub -> Jenkins [label="webhook"];
+  Jenkins -> Registry [label="push images"];
+  Jenkins -> BackendPods [label="kubectl apply / rollout"];
+  Jenkins -> FrontendPods [label="kubectl apply / rollout"];
+  Registry -> BackendPods [label="pull"];
+  Registry -> FrontendPods [label="pull"];
+}

@@ -1,0 +1,19 @@
+2026-07-18 00:11:41.955 WAT [800738] LOG:  starting PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.1.1 20260430, 64-bit
+2026-07-18 00:11:41.958 WAT [800738] LOG:  listening on IPv6 address "::1", port 5432
+2026-07-18 00:11:41.958 WAT [800738] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-07-18 00:11:41.961 WAT [800738] FATAL:  could not create lock file "/run/postgresql/.s.PGSQL.5432.lock": No such file or directory
+2026-07-18 00:11:41.964 WAT [800738] LOG:  database system is shut down
+2026-07-18 00:11:47.090 WAT [800753] LOG:  starting PostgreSQL 18.4 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 16.1.1 20260430, 64-bit
+2026-07-18 00:11:47.092 WAT [800753] LOG:  listening on IPv6 address "::1", port 5432
+2026-07-18 00:11:47.092 WAT [800753] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-07-18 00:11:47.095 WAT [800753] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+2026-07-18 00:11:47.105 WAT [800759] LOG:  database system was shut down at 2026-07-18 00:11:39 WAT
+2026-07-18 00:11:47.110 WAT [800753] LOG:  database system is ready to accept connections
+2026-07-18 00:16:47.204 WAT [800757] LOG:  checkpoint starting: time
+2026-07-18 00:18:27.297 WAT [800757] LOG:  checkpoint complete: wrote 994 buffers (6.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=100.010 s, sync=0.047 s, total=100.094 s; sync files=319, longest=0.003 s, average=0.001 s; distance=4684 kB, estimate=4684 kB; lsn=0/1BF7510, redo lsn=0/1BF7480
+2026-07-18 00:26:47.498 WAT [800757] LOG:  checkpoint starting: time
+2026-07-18 00:26:54.553 WAT [800757] LOG:  checkpoint complete: wrote 69 buffers (0.4%), wrote 2 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=6.976 s, sync=0.011 s, total=7.055 s; sync files=49, longest=0.003 s, average=0.001 s; distance=254 kB, estimate=4241 kB; lsn=0/1C36F10, redo lsn=0/1C36E80
+2026-07-18 00:36:47.755 WAT [800757] LOG:  checkpoint starting: time
+2026-07-18 00:36:52.911 WAT [800757] LOG:  checkpoint complete: wrote 51 buffers (0.3%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=5.133 s, sync=0.011 s, total=5.156 s; sync files=46, longest=0.003 s, average=0.001 s; distance=202 kB, estimate=3837 kB; lsn=0/1C69978, redo lsn=0/1C69920
+2026-07-18 00:46:48.110 WAT [800757] LOG:  checkpoint starting: time
+2026-07-18 00:46:48.835 WAT [800757] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.708 s, sync=0.005 s, total=0.725 s; sync files=8, longest=0.003 s, average=0.001 s; distance=13 kB, estimate=3455 kB; lsn=0/1C6CE18, redo lsn=0/1C6CDC0

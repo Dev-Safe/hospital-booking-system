@@ -1,0 +1,31 @@
+digraph Sequence {
+  rankdir=LR;
+  node [shape=box, style="rounded,filled", fillcolor="#eaf1fb", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+
+  Patient [label="Patient\n(React SPA)"];
+  API [label="Backend API"];
+  SlotEngine [label="Slot Engine"];
+  DB [label="PostgreSQL", shape=cylinder, fillcolor="#d5f5e3"];
+
+  Patient -> API [label="1. GET /doctors?department=..."];
+  API -> DB [label="2. SELECT doctors"];
+  DB -> API [label="3. doctor list"];
+  API -> Patient [label="4. 200 OK [doctors]"];
+
+  Patient -> API [label="5. GET /doctors/:id/slots?date=..."];
+  API -> SlotEngine [label="6. getAvailableSlots()"];
+  SlotEngine -> DB [label="7. fetch availability + bookings"];
+  DB -> SlotEngine [label="8. rows"];
+  SlotEngine -> API [label="9. open slots"];
+  API -> Patient [label="10. 200 OK [availableSlots]"];
+
+  Patient -> API [label="11. POST /appointments"];
+  API -> SlotEngine [label="12. isSlotFree()"];
+  SlotEngine -> DB [label="13. check clash"];
+  DB -> SlotEngine [label="14. none found"];
+  SlotEngine -> API [label="15. true"];
+  API -> DB [label="16. INSERT appointment"];
+  DB -> API [label="17. created row"];
+  API -> Patient [label="18. 201 Created"];
+}
