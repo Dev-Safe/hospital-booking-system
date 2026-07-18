@@ -1,1 +1,0 @@
-/usr/bin/postgres "-D" "/home/engon/booking/pg_data" "-k" "/tmp"
